@@ -6,7 +6,7 @@
 const modes=['search','feedback','feeding','food','past'],frames={},ready={},pending={};let active='past';
 function send(mode,action){if(ready[mode])frames[mode].contentWindow.postMessage({channel:'timeline-demo',action},'*');else pending[mode]=action;}
 function play(mode){active=mode;for(const m of modes){frames[m].hidden=m!==mode;document.getElementById(m+'Play').setAttribute('aria-pressed',String(m===mode));send(m,'reset');}document.getElementById('hint').textContent=mode==='search'?'正在播放搜索定位动效…':mode==='feedback'?'正在播放反馈落轴动效…':mode==='feeding'?'正在播放喂养时间轴卡片动效…':mode==='food'?'正在播放饮食识别动效…':'正在播放记录过去时间内容…';send(mode,'play');}
-for(const mode of modes){const f=frames[mode]=document.getElementById(mode+'Demo');f.onload=()=>{ready[mode]=true;if(pending[mode]){const action=pending[mode];delete pending[mode];send(mode,action);}};f.src=mode+'.html'+(mode==='past'?'?v=keep-last3':'');document.getElementById(mode+'Play').onclick=()=>play(mode);}
+for(const mode of modes){const f=frames[mode]=document.getElementById(mode+'Demo');f.onload=()=>{ready[mode]=true;if(pending[mode]){const action=pending[mode];delete pending[mode];send(mode,action);}};f.src=mode+'.html'+(mode==='past'?'?v=past-no-summary-1222':'');document.getElementById(mode+'Play').onclick=()=>play(mode);}
 window.addEventListener('message',event=>{const data=event.data;if(data?.channel!=='timeline-demo'||data.type!=='status'||data.mode!==active||event.source!==frames[active]?.contentWindow)return;document.getElementById('hint').textContent=data.text;});
 if(new URLSearchParams(location.search).get('play')==='past')play('past');
 </script></body></html>
