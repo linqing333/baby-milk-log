@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f5">
+<title>点滴 · 搜索定位动效</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#e7e8ed;color:#323232;font-family:"PingFang SC",system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+main{display:grid;position:fixed;inset:0 0 66px;place-items:center;overflow:hidden}
+#frame{position:relative;overflow:hidden;background:#f2f2f5;border-radius:36px;box-shadow:0 15px 55px #2728431c,0 1px 3px #16172c0d}
+#app{position:absolute;inset:0 auto auto 0;transform-origin:0 0;width:402px;height:874px;--gap:68px}
+section{position:absolute;inset:0;overflow:hidden;background:#f2f2f5}
+img{display:block;pointer-events:none;-webkit-user-drag:none}
+button{cursor:pointer;color:inherit;appearance:none;position:relative;display:block;background:none;border:0;padding:0;border-radius:12px;touch-action:manipulation}
+button:focus-visible{outline:2px solid #fa5084;outline-offset:2px}
+#results{position:absolute;inset:106px 0 0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 12px 20px;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+#results::-webkit-scrollbar{display:none}
+#results>*{flex:none}
+#select{transition:transform .13s cubic-bezier(.2,.8,.2,1);transform-origin:center;will-change:transform}
+#select:active{transform:scale(.988)}
+#search{z-index:3;will-change:transform;box-shadow:-9px 0 24px #1c1b3012}
+#back{position:absolute;top:62px;left:0;width:52px;height:44px}
+#window{position:absolute;inset:106px 0 91px;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}#window::-webkit-scrollbar{display:none}#flow{padding-bottom:340px}#date{position:relative;width:402px;height:44px}
+#list{position:relative;width:378px;margin:0 12px;display:flex;flex-direction:column;gap:32px;padding:12px 0;background:white;border-radius:12px}#list>img{flex:none}
+#list:before{content:'';position:absolute;left:58.75px;top:28px;width:.5px;background:#e8e8e8;height:1000px}
+#list>img,#weight{position:relative}
+#ring,#dot{position:absolute;left:59px;top:14px;transform:translate(-50%,-50%);transform-origin:center}
+#ring{width:20px;height:20px;border:2px solid #FF71A0;border-radius:50%;opacity:0;pointer-events:none}
+#footer{position:absolute;bottom:0;left:0;z-index:2;width:402px;height:272px;pointer-events:none}
+#footer:before{content:'';position:absolute;inset:0 12px 91px;border-radius:20px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#footer img{position:absolute;bottom:0}
+@media(max-width:520px){.stage{bottom:116px}.buttons{max-width:390px}body{background:#f2f2f5}#frame{border-radius:0;box-shadow:none}}
+.controls{position:fixed;left:0;right:0;bottom:12px;display:flex;align-items:center;justify-content:center;gap:12px}.controls button{font:500 14px "PingFang SC",system-ui,sans-serif;border-radius:24px;padding:11px 21px;background:#ff71a0;color:#fff;box-shadow:0 3px 12px #ff71a020}.controls span{font-size:12px;color:#888}.controls button:disabled{opacity:.65;cursor:default}@media(max-width:520px){.controls span{display:none}}
+#select{position:relative}#select:after{content:"";position:absolute;inset:0;border-radius:inherit;background:#000;opacity:0;pointer-events:none;transition:opacity .12s ease-out}#select.demoPressed:after,#select:active:after{opacity:.035}</style>
+<style>main{inset:0!important}.controls{display:none!important}body{background:#e8e9ee}#frame{box-shadow:0 12px 50px #28243818}@media(max-width:520px){.stage{bottom:116px}.buttons{max-width:390px}body{background:#f2f2f5}#frame{box-shadow:none}}</style></head>
+<body>
+<main><div id="frame"><div id="app">
+<section id="timeline" aria-label="记录时间轴" inert>
+<img src="assets/15176043d2379ecb108e.svg" alt="记录">
+<button id="back" aria-label="返回搜索结果"></button>
+<div id="window"><div id="flow"><img id="date" src="assets/4e1878aa389ec52eb640.svg" alt="今天 9月21日 周日"><div id="list">
+<img src="assets/16f8346a06920d477dfb.svg" alt="心情"><img src="assets/8bb4647064faef042be5.svg" alt="便便"><img src="assets/3430a48cb5b86de95b77.svg" alt="03:45 心情">
+<img src="assets/8685dee4393f3e58f06f.svg" alt="04:45 用药"><img src="assets/0d03b99dacc08016f6bc.svg" alt="05:45 用药"><img src="assets/69e23b1742795a98b684.svg" alt="06:45 用药">
+<div id="weight"><img src="assets/a03a4ca315e05e610a9d.svg" alt="07:45 体重 30.00公斤"><span id="ring" aria-hidden="true"></span><img id="dot" src="assets/f24225e5322848ddfb9f.svg" alt=""></div>
+<img src="assets/e33dfb352d2cf254b44f.svg" alt="09:24 爱爱">
+</div></div></div>
+<div id="footer"><img src="assets/f1b8a0422029f4156ac7.svg" alt="记录工具栏与底部导航"></div>
+</section>
+<section id="search" aria-label="体重搜索结果"><img src="assets/03207287f817c56708f3.svg" alt="搜索 体重">
+<div id="results">
+<img src="assets/2eca9ef488b4b231f39e.svg" alt="11月12日 07:45 体重52.3公斤">
+<button id="select" aria-label="查看11月10日 07:45 体重30.00公斤的时间轴记录"><img src="assets/5b115efe64fac0306f14.svg" alt="11月10日 07:45 体重 30.00公斤"></button>
+<img src="assets/c19c23a0095825bb6051.svg" alt="11月10日 17:45 体重52.3公斤">
+<img src="assets/7445f4973ae369278adf.svg" alt="11月10日 07:45 今天早上测了一下体重">
+<img src="assets/488ff413906a0a1b259a.svg" alt="11月9日 07:45 今天早上测了一下体重">
+<img src="assets/1867559665705719139e.svg" alt="11月8日 07:45 体重52.3公斤">
+<img src="assets/1867559665705719139e.svg" alt="11月8日 07:45 体重52.3公斤">
+<img src="assets/1867559665705719139e.svg" alt="11月8日 07:45 体重52.3公斤">
+<img src="assets/1867559665705719139e.svg" alt="11月8日 07:45 体重52.3公斤">
+</div></section>
+</div></div></main><div class="controls"><button id="play">搜索定位动效</button><span id="message" aria-live="polite">点击第二个卡片定位</span></div>
+<script>
+const el=id=>document.getElementById(id), frame=el('frame'), app=el('app'), search=el('search'), timeline=el('timeline'), scroller=el('window');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+let visible=false,run=0,scale=1,busy=false;
+function fit(){
+ const w=innerWidth,h=innerHeight;
+ scale=Math.min(w/402,(h-12)/874,1);
+ frame.style.width=(402*scale)+'px';frame.style.height=(874*scale)+'px';
+ app.style.transform='scale('+scale+')';
+ if(visible&&!busy)align();
+}
+function destination(){
+ const card=el('weight').getBoundingClientRect();
+ const panel=el('footer').getBoundingClientRect();
+ return Math.max(0,scroller.scrollTop+(card.bottom-panel.top)/scale+68);
+}
+function align(){scroller.scrollTop=destination();}
+function cancel(){
+ run++;app.getAnimations({subtree:true}).forEach(a=>a.cancel());
+ busy=false;el('play').disabled=false;
+}
+function setState(on){
+ visible=on;search.inert=on;timeline.inert=!on;
+ search.style.transform='none';search.style.visibility=on?'hidden':'visible';
+}
+function reset(){
+ el('select').classList.remove('demoPressed');
+ cancel();setState(false);scroller.scrollTop=0;
+ el('message').textContent='点击第二个卡片定位';
+}
+async function motion(node,frames,ms,easing='cubic-bezier(.22,.72,.18,1)'){
+ const animation=node.animate(frames,{duration:reduce.matches?0:ms,easing});
+ await animation.finished.catch(()=>{});
+}
+async function pulse(ticket){
+ el('message').textContent='已定位 · 底部间距 68px';
+ if(reduce.matches)return;
+ const a=el('ring').animate([
+  {transform:'translate(-50%,-50%) scale(.45)',opacity:.95,offset:0},
+  {transform:'translate(-50%,-50%) scale(.8)',opacity:.75,offset:.18},
+  {transform:'translate(-50%,-50%) scale(1.8)',opacity:0,offset:1}
+ ],{duration:1100,iterations:2,easing:'cubic-bezier(.2,.6,.35,1)'});
+ await a.finished.catch(()=>{});
+ if(ticket===run)el('message').textContent='播放完成 · 可再次播放';
+}
+async function show(){
+ cancel();const ticket=run;busy=true;el('play').disabled=true;
+ // Every play starts at the search results and runs exactly once.
+ setState(false);scroller.scrollTop=0;
+ el('message').textContent='搜索结果停留 1 秒…';
+ await new Promise(requestAnimationFrame);
+ await new Promise(resolve=>setTimeout(resolve,1000));
+ if(ticket!==run)return;
+ el('message').textContent='点击体重卡片…';
+ el('select').classList.add('demoPressed');
+ await motion(el('select'),[{transform:'scale(1)'},{transform:'scale(.988)'}],110,'cubic-bezier(.2,.8,.2,1)');
+ if(ticket!==run)return;
+ el('select').classList.remove('demoPressed');
+ await motion(el('select'),[{transform:'scale(.988)'},{transform:'scale(1.001)',offset:.75},{transform:'scale(1)'}],230,'cubic-bezier(.16,1,.3,1)');
+ if(ticket!==run)return;
+ setState(true);el('message').textContent='正在定位…';
+ // Switch pages immediately; only the timeline positioning scroll is animated.
+ if(ticket!==run)return;
+ const from=scroller.scrollTop,to=destination(),started=performance.now();
+ await new Promise(resolve=>{
+  function tick(now){
+   if(ticket!==run){resolve();return;}
+   const p=reduce.matches?1:Math.min(1,(now-started)/650);
+   scroller.scrollTop=from+(to-from)*(1-Math.pow(1-p,4));
+   if(p<1)requestAnimationFrame(tick);else resolve();
+  }
+  requestAnimationFrame(tick);
+ });
+ if(ticket!==run)return;
+ align();
+ await pulse(ticket);
+ if(ticket===run){busy=false;el('play').disabled=false;}
+}
+el('select').onclick=show;el('play').onclick=show;el('back').onclick=reset;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')reset()});
+window.addEventListener('resize',()=>{fit();if(visible)align()});
+Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))).then(fit);
+fit();
+</script><script>
+window.addEventListener('message',event=>{if(event.source!==parent||event.data?.channel!=='timeline-demo')return;if(event.data.action==='reset')reset();if(event.data.action==='play')show();});
+const progress=document.getElementById('message');
+new MutationObserver(()=>parent.postMessage({channel:'timeline-demo',type:'status',mode:'search',text:progress.textContent},'*')).observe(progress,{childList:true,subtree:true,characterData:true});
+</script></body></html>
